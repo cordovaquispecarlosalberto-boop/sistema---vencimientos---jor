@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Vencimientos · Importaciones Médicas JOR S.A.C.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN
+============================================================= -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-visual">
+    <div>
+      <img class="login-logo" src="assets/logo-jor.jpg" alt="Importaciones Médicas JOR S.A.C.">
+      <div class="hero-copy">
+        <div class="brand-mark">IMPORTACIONES MÉDICAS JOR S.A.C.</div>
+        <h1>Control inteligente de <span>fechas de vencimiento</span>.</h1>
+        <p class="lede"> y médicos.</p>
+        <div class="hero-features">
+          <div><b>✓</b><span>Alertas preventivas</span></div>
+          <div><b>✓</b><span>Trazabilidad por lote</span></div>
+          <div><b>✓</b><span>Reportes de control</span></div>
+        </div>
+      </div>
+      <img class="pharma-hero" src="assets/pharma-hero.svg" alt="Productos farmacéuticos y material médico">
+    </div>
+    <div class="stamp-badge"><span class="dot"></span> LOTE · VIGENCIA · TRAZABILIDAD</div>
+  </div>
+  <div class="login-form-wrap">
+    <form class="login-form" id="loginForm">
+      <div class="login-icon">✚</div>
+      <div class="secure-label">ACCESO SEGURO</div>
+      <h2>Iniciar sesión</h2>
+      <p class="sub">Ingresa tus credenciales para acceder al sistema.</p>
+      <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+      <div class="field">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Ingresar</button>
+      <div class="demo-users">
+ <br>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+============================================================= -->
+<div class="app-shell" id="appShell">
+  <aside class="sidebar">
+    <img class="sidebar-logo" src="assets/logo-jor.jpg" alt="JOR S.A.C.">
+    <div class="brand-mark">JOR S.A.C.</div>
+    <h1>Control de<br>Vencimientos</h1>
+
+    <div class="nav-group">
+      <div class="nav-label">General</div>
+      <button class="nav-item" data-section="dashboard">📊 Dashboard</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Catálogo</div>
+      <button class="nav-item" data-section="productos">💊 Productos</button>
+      <button class="nav-item" data-section="lotes">🏷️ Lotes</button>
+      <button class="nav-item" data-section="vencimientos">📅 Vencimientos</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Control</div>
+      <button class="nav-item" data-section="alertas">🔔 Alertas <span class="badge-count hidden" id="navAlertCount">0</span></button>
+      <button class="nav-item" data-section="consultas">🔍 Consultas</button>
+      <button class="nav-item" data-section="reportes">🖨️ Reportes</button>
+    </div>
+
+    <div class="nav-group" id="navUsuariosGroup">
+      <div class="nav-label">Administración</div>
+      <button class="nav-item" data-section="usuarios">👤 Usuarios</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">--</div>
+        <div>
+          <div id="userName">—</div>
+          <div class="role" id="userRole">—</div>
+        </div>
+      </div>
+      <button class="logout-link" id="logoutBtn">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD ============================================ -->
+    <section class="section" id="section-dashboard">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">Vista general</div>
+          <h2>Dashboard</h2>
+          <p class="desc">Resumen del estado de vigencia de todos los lotes registrados en almacén.</p>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card ok"><div class="label">Lotes vigentes</div><div class="value" id="kpiVigentes">0</div></div>
+        <div class="kpi-card warn"><div class="label">Próximos a vencer</div><div class="value" id="kpiPorVencer">0</div></div>
+        <div class="kpi-card bad"><div class="label">Vencidos</div><div class="value" id="kpiVencidos">0</div></div>
+        <div class="kpi-card"><div class="label">Alertas sin atender</div><div class="value" id="kpiAlertas">0</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Lotes que requieren atención próxima (30 días)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lote</th><th>Producto</th><th>Vence</th><th>Días</th><th>Estado</th></tr></thead>
+            <tbody id="dashboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTOS (EP-01) ===================================== -->
+    <section class="section" id="section-productos">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-01 · Catálogo</div>
+          <h2>Productos médicos</h2>
+          <p class="desc">Registra, actualiza y consulta los datos básicos de los productos comercializados.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btnNuevoProducto">+ Nuevo producto</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="field grow"><label>Buscar</label><input type="text" id="filtroProducto" placeholder="Nombre, fabricante..."></div>
+        <div class="field"><label>Categoría</label>
+          <select id="filtroCategoriaProducto">
+            <option value="">Todas</option>
+            <option>Farmacéutico</option>
+            <option>Insumo médico</option>
+            <option>Dispositivo médico</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Categoría</th><th>Fabricante</th><th>Presentación</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="productosTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOTES (EP-02 / EP-03) ================================= -->
+    <section class="section" id="section-lotes">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-02 / EP-03 · Trazabilidad</div>
+          <h2>Lotes y fechas de vencimiento</h2>
+          <p class="desc">Registra el código de lote de cada producto y asocia su fecha de vencimiento.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btnNuevoLote">+ Nuevo lote</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="field grow"><label>Buscar</label><input type="text" id="filtroLote" placeholder="Código de lote, producto..."></div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Ingreso</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="lotesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENCIMIENTOS (EP-04) =================================== -->
+    <section class="section" id="section-vencimientos">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-04 · Clasificación</div>
+          <h2>Estado de vigencia</h2>
+          <p class="desc">Todos los lotes clasificados automáticamente como vigentes, próximos a vencer o vencidos.</p>
+        </div>
+        <div class="header-actions">
+          <div class="field" style="margin-bottom:0">
+            <label>Umbral "próximo a vencer" (días)</label>
+            <input type="number" id="umbralDias" min="1" style="width:100px">
+          </div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="field">
+          <label>Estado</label>
+          <select id="filtroEstadoVigencia">
+            <option value="">Todos</option>
+            <option value="ok">Vigente</option>
+            <option value="warn">Por vencer</option>
+            <option value="bad">Vencido</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lote</th><th>Producto</th><th>Vencimiento</th><th>Progreso</th><th>Estado</th></tr></thead>
+            <tbody id="vencimientosTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTAS (EP-05) ========================================= -->
+    <section class="section" id="section-alertas">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-05 · Prevención</div>
+          <h2>Alertas preventivas</h2>
+          <p class="desc">Notificaciones generadas automáticamente por proximidad a la fecha de vencimiento.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="btnGenerarAlertas">↻ Generar alertas ahora</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Lote</th><th>Mensaje</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="alertasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTAS (EP-06) ======================================= -->
+    <section class="section" id="section-consultas">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-06 · Búsqueda</div>
+          <h2>Consultar vencimientos</h2>
+          <p class="desc">Busca y filtra productos y lotes según su estado de vigencia o rango de fechas.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="field grow"><label>Producto / lote</label><input type="text" id="cqTexto" placeholder="Ej. Paracetamol, LT-2026-001..."></div>
+        <div class="field"><label>Estado</label>
+          <select id="cqEstado"><option value="">Todos</option><option value="ok">Vigente</option><option value="warn">Por vencer</option><option value="bad">Vencido</option></select>
+        </div>
+        <div class="field"><label>Vence desde</label><input type="date" id="cqDesde"></div>
+        <div class="field"><label>Vence hasta</label><input type="date" id="cqHasta"></div>
+        <div class="field"><button class="btn btn-primary" id="btnConsultar">Buscar</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span id="cqResultCount">0 resultados</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lote</th><th>Producto</th><th>Categoría</th><th>Vencimiento</th><th>Días</th><th>Estado</th></tr></thead>
+            <tbody id="consultasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTES (EP-07) ======================================= -->
+    <section class="section" id="section-reportes">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-07 · Salida</div>
+          <h2>Reportes de vencimiento</h2>
+          <p class="desc">Genera un reporte imprimible o exportable para apoyar el control preventivo.</p>
+        </div>
+        <div class="header-actions no-print">
+          <button class="btn btn-ghost" id="btnExportCsv">⬇ Exportar CSV</button>
+          <button class="btn btn-primary" id="btnImprimir">📄 Descargar PDF</button>
+        </div>
+      </div>
+      <div class="filter-bar no-print">
+        <div class="field"><label>Estado</label>
+          <select id="repEstado"><option value="">Todos</option><option value="ok">Vigente</option><option value="warn">Por vencer</option><option value="bad">Vencido</option></select>
+        </div>
+        <div class="field"><label>Desde</label><input type="date" id="repDesde"></div>
+        <div class="field"><label>Hasta</label><input type="date" id="repHasta"></div>
+        <div class="field"><button class="btn btn-ghost" id="btnGenerarReporte">Generar</button></div>
+      </div>
+      <div class="panel report-sheet" id="reportSheet">
+        <div class="report-header">
+          <img src="assets/logo-jor.jpg" alt="JOR S.A.C." class="report-logo">
+          <div class="report-heading">
+            <div class="report-company">IMPORTACIONES MÉDICAS JOR S.A.C.</div>
+            <h3>REPORTE DE CONTROL DE VENCIMIENTOS</h3>
+            <p>Importadora y distribuidora de medicamentos, material médico, laboratorio, odontológico e instrumental médico.</p>
+          </div>
+          <div class="report-meta">
+            <div><strong>Fecha:</strong> <span id="repFecha"></span></div>
+            <div><strong>Usuario:</strong> <span id="repUsuario">—</span></div>
+            <div><strong>Documento:</strong> RCV-001</div>
+          </div>
+        </div>
+        <div class="report-summary" id="reportSummaryCards">
+          <div><span>Total de lotes</span><strong id="repTotal">0</strong></div>
+          <div><span>Vigentes</span><strong id="repOk">0</strong></div>
+          <div><span>Por vencer</span><strong id="repWarn">0</strong></div>
+          <div><span>Vencidos</span><strong id="repBad">0</strong></div>
+        </div>
+        <div class="panel-title report-subtitle">
+          <span>Detalle de lotes</span>
+          <span class="text-muted" id="repResumen"></span>
+        </div>
+        <div class="table-wrap report-table-wrap">
+          <table>
+            <thead><tr><th>Lote</th><th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Vencimiento</th><th>Días</th><th>Estado</th></tr></thead>
+            <tbody id="reportesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="report-observation">
+          <strong>Observación de control:</strong> Los productos vencidos deben ser inmovilizados y retirados del área disponible para despacho. Los productos próximos a vencer deben priorizarse según el procedimiento interno de rotación FEFO.
+        </div>
+        <div class="report-footer">
+          <span>Documento generado automáticamente por el Sistema de Control de Vencimientos.</span>
+          <span>Importaciones Médicas JOR S.A.C.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS (EP-08) ======================================= -->
+    <section class="section" id="section-usuarios">
+      <div class="main-header">
+        <div>
+          <div class="eyebrow">EP-08 · Acceso</div>
+          <h2>Usuarios del sistema</h2>
+          <p class="desc">Administra el acceso del personal autorizado al sistema.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btnNuevoUsuario">+ Nuevo usuario</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="usuariosTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     MODALES
+============================================================= -->
+
+<!-- Modal Producto -->
+<div class="modal-overlay" id="modalProducto">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalProductoTitle">Nuevo producto</h3><button class="modal-close" data-close="modalProducto">×</button></div>
+    <form id="formProducto">
+      <input type="hidden" id="pId">
+      <div class="form-grid">
+        <div class="field full"><label>Nombre *</label><input type="text" id="pNombre" required></div>
+        <div class="field full"><label>Descripción</label><textarea id="pDescripcion" rows="2"></textarea></div>
+        <div class="field"><label>Categoría *</label>
+          <select id="pCategoria" required>
+            <option value="Farmacéutico">Farmacéutico</option>
+            <option value="Insumo médico">Insumo médico</option>
+            <option value="Dispositivo médico">Dispositivo médico</option>
+          </select>
+        </div>
+        <div class="field"><label>Estado</label>
+          <select id="pEstado"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+        </div>
+        <div class="field"><label>Fabricante</label><input type="text" id="pFabricante"></div>
+        <div class="field"><label>Presentación</label><input type="text" id="pPresentacion" placeholder="Caja x 100..."></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="modalProducto">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar producto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Lote -->
+<div class="modal-overlay" id="modalLote">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalLoteTitle">Nuevo lote</h3><button class="modal-close" data-close="modalLote">×</button></div>
+    <form id="formLote">
+      <input type="hidden" id="lId">
+      <div class="form-grid">
+        <div class="field full"><label>Producto *</label><select id="lProducto" required></select></div>
+        <div class="field"><label>Código de lote *</label><input type="text" id="lCodigo" placeholder="LT-2026-XXX" required></div>
+        <div class="field"><label>Cantidad *</label><input type="number" id="lCantidad" min="0" required></div>
+        <div class="field"><label>Fecha de ingreso *</label><input type="date" id="lIngreso" required></div>
+        <div class="field"><label>Fecha de vencimiento *</label><input type="date" id="lVencimiento" required></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="modalLote">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar lote</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Usuario -->
+<div class="modal-overlay" id="modalUsuario">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalUsuarioTitle">Nuevo usuario</h3><button class="modal-close" data-close="modalUsuario">×</button></div>
+    <form id="formUsuario">
+      <input type="hidden" id="uId">
+      <div class="form-grid">
+        <div class="field full"><label>Nombre completo *</label><input type="text" id="uNombre" required></div>
+        <div class="field"><label>Usuario *</label><input type="text" id="uUsuario" required></div>
+        <div class="field"><label>Contraseña <span id="uPassHint" class="text-muted"></span></label><input type="password" id="uPassword"></div>
+        <div class="field"><label>Rol *</label>
+          <select id="uRol"><option value="Administrador">Administrador</option><option value="Almacenero">Almacenero</option></select>
+        </div>
+        <div class="field"><label>Estado</label>
+          <select id="uEstado"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="modalUsuario">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="page-loader" id="pageLoader" aria-hidden="true">
+  <div class="loader-card">
+    <div class="medical-loader">
+      <span></span><span></span><span></span><span></span>
+      <div class="loader-cross">✚</div>
+    </div>
+    <strong id="loaderText">Cargando...</strong>
+    <small>Preparando la información del sistema</small>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
